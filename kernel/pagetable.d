@@ -5,7 +5,7 @@ import ldc.llvmasm : __asm;
 import kernel.kalloc;
 import kernel.klibc : memset;
 import kernel.memorylayout : UART0;
-import kernel.print;
+import kernel.panic : panic;
 import kernel.riscv;
 import kernel.sections;
 import kernel.types;

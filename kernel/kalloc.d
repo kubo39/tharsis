@@ -1,7 +1,7 @@
 module kernel.kalloc;
 
 import kernel.klibc;
-import kernel.print;
+import kernel.panic : panic;
 import kernel.riscv;
 import kernel.sections;
 

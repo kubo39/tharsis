@@ -3,9 +3,9 @@ module kernel.trap;
 import ldc.attributes : naked, section;
 import ldc.llvmasm;
 
-import kernel.print;
+import kernel.panic : panic;
 import kernel.riscv;
-import kernel.thread;
+import kernel.sched;
 import kernel.timer;
 
 extern (C):
@@ -62,7 +62,7 @@ void handleTrap(ref TrapFrame frame)
         // 退避しておいて、このスレッドに戻ってきたら kernelEntry の sret 用に書き戻す。
         const sepc = readCsr!"sepc";
         const sstatus = readCsr!"sstatus";
-        kernel.thread.yield();
+        kernel.sched.yield();
         writeCsr!"sepc"(sepc);
         writeCsr!"sstatus"(sstatus);
         return;

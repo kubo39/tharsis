@@ -3,6 +3,7 @@ module kernel.panic;
 // panic、assert の失敗 (__assert)、backtrace。
 // どこからでも使われるので、スレッドの操作 (kernel.sched) には依存させない。
 
+import ldc.attributes : cold;
 import ldc.intrinsics : llvm_frameaddress;
 import ldc.llvmasm : __asm;
 
@@ -14,7 +15,7 @@ nothrow:
 @nogc:
 @system:
 
-noreturn panic(string fmt, string file = __FILE__, size_t line = __LINE__, Args...)(Args args)
+@cold noreturn panic(string fmt, string file = __FILE__, size_t line = __LINE__, Args...)(Args args)
 {
     // タイマ割り込みで他のスレッドに切り替わり、出力が混ざらないように止める
     clearCsr!"sstatus"(SSTATUS_SIE);

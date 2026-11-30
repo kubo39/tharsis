@@ -21,6 +21,9 @@ SECTIONS
         PROVIDE(__rodata_end = .);
     }
 
+    /* .rodata は R だけでマップするので、.data 以降を次のページから始める */
+    . = ALIGN(0x1000);
+
     .data : ALIGN(16) {
         PROVIDE(__data = .);
         *(.data .data.*);

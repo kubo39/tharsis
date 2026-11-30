@@ -161,11 +161,20 @@ void initKernelPageTable()
     ))
         panic!"failed to map kernel code.";
 
-    // .rodata/.data/.bss/.stack/RAM
+    // .rodata (kernel.ld で .data がページ境界から始まるようにしている)
     if (!root.map(
         VAddr(cast(ulong) __etext.ptr),
         PAddr(cast(ulong) __etext.ptr),
-        cast(ulong) (__free_ram_end.ptr - __etext.ptr),
+        cast(ulong) (__data.ptr - __etext.ptr),
+        PAGE_R
+    ))
+        panic!"failed to map kernel rodata.";
+
+    // .data/.bss/.stack/RAM
+    if (!root.map(
+        VAddr(cast(ulong) __data.ptr),
+        PAddr(cast(ulong) __data.ptr),
+        cast(ulong) (__free_ram_end.ptr - __data.ptr),
         PAGE_R | PAGE_W
     ))
         panic!"failed to map kernel data/RAM sections.";

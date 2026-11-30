@@ -2,6 +2,8 @@ module kernel.print;
 
 import ldc.llvmasm;
 
+import kernel.klibc : backtrace;
+import kernel.riscv : clearCsr, SSTATUS_SIE;
 import kernel.uart;
 
 nothrow:
@@ -10,7 +12,10 @@ nothrow:
 
 noreturn panic(string fmt, string file = __FILE__, size_t line = __LINE__, Args...)(Args args)
 {
+    // タイマ割り込みで他のスレッドに切り替わり、出力が混ざらないように止める
+    clearCsr!"sstatus"(SSTATUS_SIE);
     printf!("PANIC: " ~ file ~ ":" ~ toDecString!line ~ ": " ~ fmt ~ "\n")(args);
+    backtrace();
     while (true)
     {
         __asm("wfi", "");

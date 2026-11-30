@@ -5,6 +5,7 @@ import ldc.llvmasm;
 
 import kernel.print;
 import kernel.riscv;
+import kernel.thread;
 import kernel.timer;
 
 extern (C):
@@ -53,7 +54,17 @@ void handleTrap(ref TrapFrame frame)
     const scause = readCsr!"scause";
     if (scause == SCAUSE_S_TIMER)
     {
+        // 先に stimecmp を再設定しておく (どのスレッドに切り替わっても次の割り込みが来るように)
         kernel.timer.handleInterrupt();
+
+        // タイマ割り込みで CPU を譲る。
+        // sepc/sstatus は CSR なので、切り替え先で起きたトラップに上書きされる。
+        // 退避しておいて、このスレッドに戻ってきたら kernelEntry の sret 用に書き戻す。
+        const sepc = readCsr!"sepc";
+        const sstatus = readCsr!"sstatus";
+        kernel.thread.yield();
+        writeCsr!"sepc"(sepc);
+        writeCsr!"sstatus"(sstatus);
         return;
     }
 

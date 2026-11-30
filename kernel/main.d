@@ -8,6 +8,7 @@ import kernel.pagetable;
 import kernel.print;
 import kernel.riscv;
 import kernel.sections;
+import kernel.thread;
 import kernel.timer;
 import kernel.trap;
 import kernel.uart;
@@ -20,6 +21,7 @@ nothrow:
 noreturn kmain(ulong hartid, void* dtb)
 {
     memset(__bss.ptr, 0x0, __bss_end.ptr - __bss.ptr);
+    kernel.thread.init();
     writeCsr!"stvec"(cast(ulong) &kernelEntry);
     kernel.uart.init();
     kernel.kalloc.init();

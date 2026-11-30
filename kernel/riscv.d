@@ -49,3 +49,10 @@ void clearCsr(string csr)(ulong v)
 {
     __asm("csrc " ~ csr ~ ", $0", "r,~{memory}", v);
 }
+
+// v のビットを落とし、落とす前の値を返す (csrrc で読みと消去を 1 命令で行う)
+pragma(inline, true)
+ulong readClearCsr(string csr)(ulong v)
+{
+    return __asm!ulong("csrrc $0, " ~ csr ~ ", $1", "=r,r,~{memory}", v);
+}

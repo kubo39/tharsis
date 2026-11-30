@@ -1,8 +1,5 @@
 module kernel.panic;
 
-// panic、assert の失敗 (__assert)、backtrace。
-// どこからでも使われるので、スレッドの操作 (kernel.sched) には依存させない。
-
 import ldc.attributes : cold;
 import ldc.intrinsics : llvm_frameaddress;
 import ldc.llvmasm : __asm;
@@ -28,7 +25,6 @@ nothrow:
 pragma(inline, false)
 void backtrace()
 {
-    // 今動いているスレッドのカーネルスタックの範囲
     const lo = cast(ulong) current.kstack;
     const hi = cast(ulong) current.stackTop();
 
@@ -52,7 +48,6 @@ void backtrace()
     }
 }
 
-// --checkaction=C で assert の失敗時に呼ばれる
 extern (C) noreturn __assert(const(char)* msg, const(char)* file, int line)
 {
     // タイマ割り込みで他のスレッドに切り替わり、出力が混ざらないように止める

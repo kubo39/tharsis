@@ -1,8 +1,5 @@
 module kernel.thread;
 
-// スレッドのデータ定義。操作 (生成・切り替え) は kernel.sched にある。
-// panic/backtrace からも参照するので、ここは kernel.riscv 以外に依存させない。
-
 import kernel.riscv : PAGE_SIZE;
 
 nothrow:
